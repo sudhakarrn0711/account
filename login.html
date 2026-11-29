@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111827">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <title>RanSan — Account Ledger sign in · R6.9.5 Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="asset/account/ledger-login.css?v=20261128">
+  <style>
+    #error.hidden { display:none; }
+    #loginEnvironment { width:100%; padding:10px 12px; color:#e2e8f0; background:#111b2b; border:1px solid #475569; border-radius:10px; margin-bottom:12px; font:inherit; }
+    #loginDiagnostic { display:block; margin:8px auto 0; color:#a5b4fc; background:transparent; border:0; font:inherit; font-size:12px; cursor:pointer; text-decoration:underline; }
+    #loginDiagnostic:disabled { opacity:.6; cursor:wait; }
+    #loginStatus { font-size:12px; color:#b8c9df; margin-top:8px; overflow-wrap:anywhere; }
+  </style>
+  <link rel="stylesheet" href="asset/account/ledger-r64.css?v=20261128-r64">
+  <link rel="stylesheet" href="asset/account/ledger-r66.css?v=20261128-r66">
+</head>
+
+<body class="rs-login-page">
+  <main class="rs-login-layout">
+    <section class="rs-login-intro" aria-label="About Account Ledger">
+      <div class="rs-login-brand"><img src="asset/account/ransan_logo.png?v=r66" alt="RanSan Groups"><div><strong>RanSan Groups</strong><small>BUSINESS WORKSPACE · R6.9.5 Preview</small></div></div>
+      <div class="rs-login-copy"><span class="rs-login-kicker">ACCOUNT LEDGER / V2</span><h1>Clarity for every<br>business account.</h1><p>Manage customer balances, cashbook activity and financial reports in one connected workspace.</p>
+      <div class="rs-login-features"><div><span>01</span><strong>Customer accounts</strong><small>Track credits and payments</small></div><div><span>02</span><strong>Cashbook &amp; reports</strong><small>Understand your business activity</small></div><div><span>03</span><strong>WhatsApp notifications</strong><small>Keep customers informed</small></div></div></div>
+      <div class="rs-login-foot">RanSan Technology <span>•</span> Account Ledger</div>
+    </section>
+    <section class="rs-login-card" aria-labelledby="rs-login-title">
+      <img class="rs-login-logo" src="asset/account/ransan_logo.png?v=r66" alt="RanSan Groups">
+      <span class="rs-login-kicker">RANSAN WORKSPACE</span><h2 id="rs-login-title">Welcome back</h2><p>Sign in to your account ledger.</p>
+      <label for="loginEnvironment">Workspace environment</label><select id="loginEnvironment"><option value="test">TEST — Testing workspace</option><option value="live">LIVE — Production workspace</option></select>
+      <label for="username">Username</label><input id="username" type="text" autocomplete="username" placeholder="Enter your username">
+      <label for="password">Password</label><div class="rs-password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password"><button type="button" onclick="togglePassword(this)" class="rs-show-password">Show</button></div>
+      <label for="loginOtp">Authenticator code (if enabled)</label><input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Six-digit code"><button id="loginBtn" onclick="login()"><span class="rs-login-spinner" aria-hidden="true"></span><span id="loginLabel">Login</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p id="error" class="hidden" role="alert" aria-live="polite">Invalid login</p><div class="rs-login-note">Use your existing workspace credentials.</div>
+      <button type="button" id="loginDiagnostic" onclick="checkLoginServer()">Check server / deployment</button><p id="loginStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+
+    const LEDGER_LOGIN_API = "https://script.google.com/macros/s/AKfycby5U5sdwS5M9te3zOAG_U2aUGU0voB3hPlmGWJmblcvqELyUhBYOlh8GHTb9GWaW4d3/exec";
+    const environmentInput = document.getElementById("loginEnvironment");
+    try { environmentInput.value = String(localStorage.getItem("env") || "test").trim().toLowerCase() === "live" ? "live" : "test"; } catch (_) { environmentInput.value = "test"; }
+    // A fixed reason code, not server/user text, is shown after a session reset.
+    if (typeof URLSearchParams !== "undefined" && window.location.search) {
+      const reason = new URLSearchParams(window.location.search).get("reason");
+      if (reason === "security" || reason === "session") {
+        document.getElementById("loginStatus").textContent = reason === "security"
+          ? "Security settings updated. Sign in again using your current password and, if enabled, a fresh Authenticator code."
+          : "Your session was revoked or expired. Sign in again. Check any unsaved or recently submitted transaction before retrying.";
+      }
+    }
+    async function loginRequest(body) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        const response = await fetch(LEDGER_LOGIN_API, {
+          method: "POST", headers: {"Content-Type":"text/plain;charset=utf-8"},
+          body: JSON.stringify(body), signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Server HTTP " + response.status + ". Check the Web App deployment and access settings.");
+        const raw = await response.text();
+        try { return JSON.parse(raw); }
+        catch (_) { throw new Error("Server returned a non-JSON page. Check the /exec URL, deployment access and Apps Script authorization."); }
+      } finally { clearTimeout(timer); }
+    }
+    function loginError(err) {
+      if (err.name === "AbortError") return "Server did not respond within 45 seconds. Check Apps Script Executions and try again.";
+      if (typeof navigator !== "undefined" && !navigator.onLine) return "You appear to be offline.";
+      if (err instanceof TypeError) return "Cannot reach the Apps Script Web App. Check the /exec URL, deployment access, and browser Network tab.";
+      return err.message || "Login failed. Check the server deployment.";
+    }
+    async function checkLoginServer() {
+      const button = document.getElementById("loginDiagnostic"), status = document.getElementById("loginStatus");
+      button.disabled = true; status.textContent = "Checking server without sending credentials…";
+      try {
+        const r = await loginRequest({action:"ledgerLoginStatus",env:environmentInput.value});
+        status.textContent = r && r.success && r.build === "R6.1" && r.release === "R6.9-preview" && r.sessionRequired === true
+          ? "R6.9 server reachable via POST. Workspace build: "+(r.workspaceBuild||"older preview")+". Select your environment and sign in."
+          : "The URL responded but did not identify the R6.9 preview backend. Redeploy the updated Apps Script or check the URL.";
+      } catch (err) { status.textContent = loginError(err); }
+      finally { button.disabled = false; }
+    }
+    async function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value;
+      const env = environmentInput.value;
+      const button = document.getElementById("loginBtn"), label = document.getElementById("loginLabel"), error = document.getElementById("error");
+      if (button.disabled) return;
+      if (!user || !pass) { error.textContent = "Enter your username and password"; error.classList.remove("hidden"); return; }
+      button.disabled = true; environmentInput.disabled = true; label.textContent = "Signing in…"; error.classList.add("hidden");
+      try {
+        const data = await loginRequest({action:"login",username:user,password:pass,env,otp:document.getElementById("loginOtp")?.value||"",device:navigator.userAgent||"Browser"});
+        if (!data || data.success !== true) throw new Error(data?.message || data?.error || "Login was rejected. Check the selected workspace.");
+        if (typeof data.sessionToken !== "string" || !/^[a-f0-9-]{72}$/i.test(data.sessionToken)) throw new Error("Login response has no valid R6 session token. Deploy the updated Apps Script at the configured /exec URL.");
+        if (data.release !== "R6.9-preview") throw new Error("Use the matching R6.9 preview backend.");
+        if (data.env !== env) throw new Error("Server returned a different environment. Check deployment configuration.");
+        try {
+          localStorage.setItem("env", env);
+          sessionStorage.setItem("ledgerWaSession", data.sessionToken);
+          sessionStorage.setItem("env", env);
+          sessionStorage.setItem("role", data.role);
+          sessionStorage.setItem("username", data.username);
+          sessionStorage.setItem("access", data.access || "");
+          sessionStorage.setItem("business_access", data.business_access || "");
+          sessionStorage.setItem("isLoggedIn", "true");
+        } catch (_) { throw new Error("Browser session storage is unavailable. Allow site storage and try again."); }
+        window.location.href = "index.html";
+      } catch (err) {
+        error.textContent = loginError(err); error.classList.remove("hidden");
+      } finally { button.disabled = false; environmentInput.disabled = false; label.textContent = "Login"; }
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "Enter" && ["username","password","loginOtp"].includes(event.target.id)) { event.preventDefault(); login(); }
+    });
+  </script>
+
+
+  <script>
+    function togglePassword(btn) {
+      const passField = document.getElementById("password");
+
+      if (passField.type === "password") {
+        passField.type = "text";
+        btn.innerText = "Hide";
+      } else {
+        passField.type = "password";
+        btn.innerText = "Show";
+      }
+    }
+  </script>
+
+
+
+<script src="asset/account/ledger-install.js" defer></script>
+</body>
+
+</html>

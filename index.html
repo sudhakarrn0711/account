@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111827">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <title>RanSan Groups — Account Ledger · R6.9.5 Preview</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+
+
+  <script src="asset/account/ledger-chart-theme.js?v=20261128-r3" defer></script>
+  <script src="asset/account/ledger-r695-dialogs.js?v=r695" defer></script>
+  <script src="asset/account/api.js?v=r695" defer></script>
+  <script src="asset/account/auth.js?v=r695" defer></script>
+  <script src="asset/account/business.js?v=r695" defer></script>
+  <script src="asset/account/customers.js?v=r695" defer></script>
+  <script src="asset/account/cashbook-upload.js?v=r695" defer></script>
+  <script src="asset/account/reports-settings.js?v=r695" defer></script>
+  <script src="asset/account/interactions-whatsapp.js?v=r695" defer></script>
+  <script src="asset/account/reports-export.js?v=r695" defer></script>
+  <script src="asset/account/upload-automation.js?v=r695" defer></script>
+  <script src="asset/account/app.js" defer></script>
+  <script src="asset/account/cashbook.js?v=r695" defer></script>
+
+  <script src="asset/account/dashboard.js?v=r695" defer></script>
+
+  <script src="asset/account/mobile.js?v=20261128-r64" defer></script>
+
+  <script src="asset/account/mobile_update.js" defer></script>
+  <script src="asset/account/ledger-r6.js?v=20261128-r66" defer></script>
+  <script src="asset/account/ledger-r66.js?v=r695" defer></script>
+
+
+  <link rel="stylesheet" href="asset/account/account.css">
+  <link rel="stylesheet" href="asset/account/ledger-workspace.css?v=20261128">
+  <link rel="stylesheet" href="asset/account/ledger-refinements.css?v=20261128-r2">
+  <link rel="stylesheet" href="asset/account/ledger-billing-theme.css?v=20261128-r3">
+  <link rel="stylesheet" href="asset/account/ledger-r4.css?v=20261128-r4">
+  <link rel="stylesheet" href="asset/account/ledger-r5.css?v=20261128-r5">
+  <link rel="stylesheet" href="asset/account/ledger-r6.css?v=20261128-r65">
+  <link rel="stylesheet" href="asset/account/ledger-r64.css?v=20261128-r64">
+  <link rel="stylesheet" href="asset/account/ledger-r66.css?v=20261128-r66">
+  <style>
+    .access-permission-hidden {
+      display: none !important;
+    }
+  </style>
+
+
+<link rel="stylesheet" href="asset/account/ledger-r69.css?v=r695">
+</head>
+
+<body id="appRoot" class="flex h-screen overflow-hidden" data-app-state="loading">
+
+  <!-- 🔐 LOGIN PROTECTION -->
+  <script>
+    // 🔐 Force logout on refresh
+    if (performance.navigation.type === 1) {
+      localStorage.removeItem("isLoggedIn");
+    }
+
+    // Login check
+    if (sessionStorage.getItem("isLoggedIn") !== "true" || !sessionStorage.getItem("ledgerWaSession")) {
+      window.location.href = "login.html";
+    }
+  </script>
+
+
+  <header class="rs-ledger-header" aria-label="Account Ledger workspace">
+    <div class="rs-header-brand"><img src="asset/account/ransan_logo.png?v=r66" alt="RanSan Groups"><div><strong>RanSan Groups</strong><small>ACCOUNT LEDGER · R6.9.5 Preview</small></div></div>
+    <div class="rs-header-business">
+      <label for="businessSelect">Business</label>
+      <select id="businessSelect" aria-label="Select business" class="w-full p-3 bg-black/40 text-white rounded-xl border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"></select>
+    </div>
+    <div class="rs-header-end">
+      <span id="rsR6EnvBadge" class="rs-r6-env-badge">TEST</span>
+      <div class="rs-r6-wa" role="group" aria-label="WhatsApp provider">
+        <div class="rs-r6-wa-line"><span id="rsR6WaEnv">WA · TEST</span><button type="button" data-wa-provider="legacy" disabled>Legacy</button><button type="button" data-wa-provider="connect" disabled>Connect</button><button id="rsR6WaRefresh" type="button" aria-label="Refresh provider">↻</button></div>
+        <div id="waStatusIndicator" class="rs-header-wa" role="status" aria-live="polite"><span id="waDot" class="w-3 h-3 rounded-full bg-orange-500"></span><button id="waText" type="button" aria-label="WhatsApp configuration details" title="Open WhatsApp configuration details">Checking configuration…</button></div>
+      </div>
+      <details id="rsR6UserMenu" class="rs-r6-user">
+        <summary aria-label="Account and environment settings"><span class="rs-r6-avatar" aria-hidden="true">👤</span><span class="rs-r6-user-copy"><strong id="sidebarUsername">User</strong><small id="sidebarUserRole">User</small></span><span aria-hidden="true">⌄</span></summary>
+        <div class="rs-r6-user-pop"><div class="rs-r6-pop-title">Workspace environment</div><p>Switching requires sign-in for the selected environment.</p>
+      <div class="rs-header-environment" role="group" aria-label="Environment">
+        <span id="testLabel" class="text-xs font-semibold px-3 py-1 rounded-full bg-red-600 text-white transition">TEST</span>
+        <label class="rs-env-switch" title="Switch between TEST and LIVE">
+          <input type="checkbox" id="envToggle" class="sr-only peer" aria-label="Live environment">
+          <span class="rs-env-track" aria-hidden="true"></span>
+        </label>
+        <span id="liveLabel" class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-700 text-gray-300 transition">LIVE</span>
+      </div>
+          <button type="button" class="rs-r6-logout" style="color:#a5b4fc" onclick="ledger69Open('security')">Security Centre</button><button type="button" class="rs-r6-logout" onclick="logoutUser()">↪ Logout</button></div>
+      </details>
+    </div>
+  </header>
+  <!-- ================= MODERN SIDEBAR ================= -->
+  <!-- ===================================================
+COMPLETE SIDEBAR (MOBILE FIXED VERSION)
+Copy Paste Full Code
+=================================================== -->
+
+  <!-- SIDEBAR -->
+  <div id="sidebar"
+    class="w-72 bg-gradient-to-b from-[#0b1220] to-[#111827] p-4 flex flex-col text-gray-300 border-r border-gray-800 shadow-2xl overflow-hidden">
+
+
+<div class="rs-side-label">BUSINESS TOOLS</div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="rs-r6-business-actions"><button id="addBusinessBtn" onclick="openBusinessModal()"
+      class="bg-green-600 hover:bg-green-700 active:scale-[0.98] transition text-white p-3 rounded-2xl mb-3 font-medium shadow-lg shadow-green-900/30">
+      + Add
+    </button>
+
+    <button id="manageBusinessesBtn" onclick="openBusinessManager()"
+      class="bg-gray-700 hover:bg-gray-800 text-white p-3 rounded-2xl mb-5 w-full">
+      ⚙ Manage
+    </button></div>
+
+
+    <!-- MENU -->
+    <div class="rs-nav-heading rs-workspace-heading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>
+      <div><strong>Workspace</strong><small>ACCOUNT LEDGER</small></div>
+    </div>
+    <div id="sidebarMenu" class="space-y-2">
+
+      <button id="customersMenuBtn" onclick="if (window.innerWidth <= 768) mobileGo('customers'); else openCustomers(); setActiveMenu(this); window.closeSidebarMobile?.()"
+        class="menu-btn flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 transition">
+
+        <span class="rs-nav-icon rs-tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M17 4a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-4"/><circle cx="10" cy="8" r="4"/></svg></span>
+        <span class="rs-nav-copy"><strong>Customers</strong><small>Customer balances &amp; ledger</small></span>
+
+      </button>
+
+
+      <button id="cashbookMenuBtn" onclick="if (window.innerWidth <= 768) mobileGo('cashbook'); else openCashbook(); setActiveMenu(this); window.closeSidebarMobile?.()"
+        class="menu-btn flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 transition">
+
+        <span class="rs-nav-icon rs-tone-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M15 14h3"/></svg></span>
+        <span class="rs-nav-copy"><strong>Cashbook</strong><small>Cash flow &amp; accounts</small></span>
+
+      </button>
+
+
+      <button id="dashboardMenuBtn" onclick="if (window.innerWidth <= 768) mobileGo('dashboard'); else openDashboard(); setActiveMenu(this); window.closeSidebarMobile?.()"
+        class="menu-btn flex items-center gap-3 w-full p-3 rounded-xl hover:bg-white/5 transition">
+
+        <span class="rs-nav-icon rs-tone-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/></svg></span>
+        <span class="rs-nav-copy"><strong>Dashboard</strong><small>Reports &amp; financial insights</small></span>
+
+      </button>
+
+      <!-- USERS & ACCESS -->
+      <!-- USERS & ACCESS -->
+      <button id="usersAccessMenuBtn" type="button" onclick="openUsersAccess()" class="
+    menu-btn
+    flex
+    items-center
+    gap-3
+    w-full
+    p-3
+    rounded-xl
+    hover:bg-white/5
+    transition
+  ">
+
+        <span class="rs-nav-icon rs-tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 3.5 6.5v5c0 5 3.5 8 8.5 10 5-2 8.5-5 8.5-10v-5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+
+        <span class="rs-nav-copy"><strong>Users &amp; Access</strong><small>Roles &amp; permissions</small></span>
+
+      </button>
+
+
+      <div id="rs69SidebarHeading" class="rs69-sidebar-heading" hidden>OPERATIONS &amp; SECURITY</div>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="collections" style="--rs69-nav-rgb:252,211,77" hidden>
+        <span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 12h18M12 3v18M5 5l14 14"/></svg></span>
+        <span class="rs-nav-copy"><strong>Collection Centre</strong><small>Ageing, limits &amp; follow-ups</small></span>
+      </button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="notifications" style="--rs69-nav-rgb:94,234,212" hidden>
+        <span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-4A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+        <span class="rs-nav-copy"><strong>Notification Centre</strong><small>Legacy &amp; Connect outbox</small></span>
+      </button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="activity" style="--rs69-nav-rgb:196,181,253" hidden>
+        <span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="rs-nav-copy"><strong>Audit Log</strong><small>Financial activity &amp; history</small></span>
+      </button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="recycle" style="--rs69-nav-rgb:253,164,175" hidden>
+        <span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></span>
+        <span class="rs-nav-copy"><strong>Recycle Bin</strong><small>Restore archived transactions</small></span>
+      </button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="links" style="--rs69-nav-rgb:147,197,253" hidden>
+        <span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m10 13 4-4M8 16l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m4 0 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 -1) scale(.92)"/></svg></span>
+        <span class="rs-nav-copy"><strong>Statement Links</strong><small>Secure customer access</small></span>
+      </button>
+
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="reports" style="--rs69-nav-rgb:167,139,250" hidden><span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/></svg></span><span class="rs-nav-copy"><strong>Reports</strong><small>Financial &amp; business analytics</small></span></button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="security" style="--rs69-nav-rgb:125,211,252" hidden><span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6ZM9 12l2 2 4-4"/></svg></span><span class="rs-nav-copy"><strong>Security Centre</strong><small>Authenticator &amp; sessions</small></span></button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="backup" style="--rs69-nav-rgb:94,234,212" hidden><span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0ZM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"/></svg></span><span class="rs-nav-copy"><strong>Backup &amp; Recovery</strong><small>Private data snapshots</small></span></button>
+      <button type="button" class="menu-btn rs69-sidebar-entry flex items-center gap-3 w-full p-3 rounded-xl transition" data-rs69-view="settings" style="--rs69-nav-rgb:203,213,225" hidden><span class="rs-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/></svg></span><span class="rs-nav-copy"><strong>Settings</strong><small>Business reminder preferences</small></span></button>
+
+      <!-- ===================================================
+     LOGGED-IN USER / LOGOUT
+=================================================== -->
+
+
+
+
+
+    </div>
+
+  </div>
+
+
+
+  <!-- OVERLAY -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden" onclick="toggleSidebar()">
+  </div>
+
+  <!-- ================= MAIN ================= -->
+  <div class="flex flex-1 relative overflow-hidden rs-ledger-shell">
+
+    <section id="ledgerOpsWorkspace" data-no-swipe-back class="hidden" aria-label="Operations workspace"></section>
+    <section id="ledgerUsersWorkspace" data-no-swipe-back class="hidden" aria-label="Manage users">
+      <div class="rs-users-heading"><div><p class="rs-eyebrow">WORKSPACE SETTINGS</p><h2><span class="rs-users-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></span>Manage users</h2><p>Manage team roles, businesses and access to your ledger workspace.</p></div><button id="addAccessUserBtn" type="button" onclick="newAccessUser()" class="rs-users-add">+ Add user</button></div>
+      <div class="rs-user-kpis">
+        <div class="rs-user-kpi" data-tone="violet"><div><span>Total users</span><strong id="ledgerUserTotal">—</strong><small>Team directory</small></div><span class="rs-user-kpi-icon" aria-hidden="true">♙</span></div>
+        <div class="rs-user-kpi" data-tone="teal"><div><span>Administrators</span><strong id="ledgerUserAdmins">—</strong><small>Owner and admin roles</small></div><span class="rs-user-kpi-icon" aria-hidden="true">✓</span></div>
+        <div class="rs-user-kpi" data-tone="amber"><div><span>Other users</span><strong id="ledgerUserOther">—</strong><small>Managers, staff and viewers</small></div><span class="rs-user-kpi-icon" aria-hidden="true">◉</span></div>
+      </div>
+      <div class="rs-user-list"><div class="rs-user-table-title"><div><h3>Team directory</h3><p>Roles, business assignments and menu permissions.</p></div><span class="rs-users-scope">Workspace access</span></div>
+        <div class="rs-user-toolbar"><label for="ledgerUserSearch">Search users<input id="ledgerUserSearch" type="search" placeholder="Name, role, business or access" oninput="renderAccessUserList()"></label><button id="ledgerUserRefresh" type="button" onclick="refreshLedgerAccessDirectory()">Refresh</button></div>
+        <p id="ledgerUserCount" role="status" aria-live="polite" class="rs-user-count">Loading users…</p>
+        <div class="rs-users-table-scroll" tabindex="0" aria-label="Scrollable team directory"><table id="ledgerUsersTable"><thead><tr><th>USERNAME</th><th>ROLE</th><th>BUSINESS / PERMISSIONS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="accessUserList"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER LIST -->
+    <!-- LEFT PANEL -->
+    <div id="leftPanel" class="w-full md:w-1/3 border-r border-gray-700 flex flex-col
+  absolute md:relative inset-0 bg-[#0b1220] z-20
+  transition duration-300">
+
+      <!-- ================= CUSTOMERS ================= -->
+      <div id="customersSection" class="flex flex-col h-full">
+
+        <!-- HEADER -->
+        <div class="p-3 border-b border-gray-700 flex justify-between items-center sticky top-0 bg-[#0b1220] z-10">
+          <span class="rs-panel-heading" data-caption="CONTACTS">Customers</span>
+
+          <div class="flex gap-2">
+
+            <!-- ADD CUSTOMER -->
+            <button onclick="openAddCustomer()" class="iconBtn">
+              <i data-lucide="user-plus"></i>
+              <span class="tooltip">Add Customer (Alt + N)</span>
+            </button>
+
+            <!-- BULK UPLOAD -->
+            <button onclick="document.getElementById('excelFile').click()" class="iconBtn">
+              <i data-lucide="upload"></i>
+              <span class="tooltip">Bulk Upload (Alt + U)</span>
+            </button>
+
+            <!-- DOWNLOAD SAMPLE -->
+            <button onclick="downloadSampleExcel()" class="iconBtn">
+              <i data-lucide="download"></i>
+              <span class="tooltip">Download Sample</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- DRAG & DROP -->
+        <div id="dropZone" class="border-2 border-dashed border-gray-500 p-4 text-center rounded m-2 cursor-pointer">
+          <span class="rs-upload-icon" aria-hidden="true">↑</span><span><strong>Import customers</strong><small>Drop Excel file or browse</small></span>
+        </div>
+
+        <input type="file" id="excelFile" hidden />
+
+
+        <!-- LIST -->
+        <div id="customerList" class="flex-1 overflow-auto"></div>
+
+      </div>
+
+      <!-- ================= CASHBOOK ================= -->
+      <div id="cashbookSection" class="hidden flex flex-col h-full">
+
+        <div class="p-3 border-b border-gray-700 flex justify-between">
+          <span class="rs-panel-heading" data-caption="FINANCE">Cashbook</span>
+
+          <div class="flex gap-2">
+            <button onclick="sortAccounts('az')" class="bg-gray-700 px-2 py-1 rounded text-xs">A–Z</button>
+
+            <button onclick="sortAccounts('balance')" class="bg-gray-700 px-2 py-1 rounded text-xs">₹</button>
+
+            <!-- ✅ NEW SUMMARY BUTTON -->
+            <button onclick="mobileOpenCashSummarySafe(openCashSummary);"
+              class="bg-purple-600 px-2 py-1 rounded text-xs">
+              📊
+            </button>
+
+            <button onclick="openAddAccount()" class="bg-blue-600 px-3 py-1 rounded">
+              +
+            </button>
+          </div>
+        </div>
+
+
+
+        <!-- ✅ SEARCH INPUT -->
+        <input id="searchAccount" placeholder="Search account..." oninput="searchAccounts(this.value)"
+          class="w-full p-2 bg-black border border-gray-700 rounded text-sm" />
+
+        <div id="cashbookList" class="flex-1 overflow-auto"></div>
+
+      </div>
+
+      <!-- ✅ ADD HERE -->
+      <div id="dashboardSection" class="hidden flex flex-col h-full">
+
+        <div class="p-3 border-b border-gray-700">
+          <span class="rs-panel-heading" data-caption="INSIGHTS">Dashboard</span>
+        </div>
+
+        <div id="dashboardContent" class="flex-1 overflow-auto p-3"></div>
+
+      </div>
+
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div id="rightPanel" class="w-full md:flex-1 flex flex-col min-h-0
+  absolute md:relative inset-0 bg-[#0b1220]
+  translate-x-full md:translate-x-0
+  transition duration-300 z-30">
+
+      <!-- 👇 ADD THIS INNER SCROLL WRAPPER -->
+      <div id="rightPanelScroll" class="flex-1 overflow-y-auto min-h-0">
+        <div class="rs-empty-state"><span class="rs-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><small>ACCOUNT WORKSPACE</small><h2>Select a customer</h2><p>Choose a customer from the list to view their ledger, transactions and outstanding balance.</p></div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- ================= MODAL ================= -->
+  <div id="modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden
+         flex items-center justify-center z-[9999]">
+  </div>
+
+
+
+
+  <div class="fab md:hidden" onclick="openAddCustomer()">＋</div>
+
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-5 right-5 hidden z-[9999]">
+    <div id="toastMsg" class="px-4 py-3 rounded-lg shadow-lg text-white bg-black/80 backdrop-blur">
+    </div>
+  </div>
+
+  <script>
+    function showToast(msg, type = "success") {
+
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toastMsg");
+
+      box.innerText = msg;
+
+      box.className = `
+    px-4 py-3 rounded-lg shadow-lg text-white backdrop-blur
+    ${type === "error" ? "bg-red-600/90" : "bg-green-600/90"}
+  `;
+
+      toast.classList.remove("hidden");
+
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2000);
+    }
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+
+    function openCustomersMobile() {
+      showListPanel();     // ✅ just show list
+      openCustomers();     // existing function
+    }
+
+    function openCashbookMobile() {
+      showListPanel();     // ✅ same behavior
+      openCashbook();
+    }
+
+
+    function setActiveMenu(btn) {
+
+      document.querySelectorAll(".menu-btn").forEach(b => {
+        b.classList.remove("menu-active");
+      });
+
+      btn.classList.add("menu-active");
+    }
+
+    // =====================================
+    // TEST / LIVE TOGGLE COLOR SWITCH
+    // =====================================
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const toggle = document.getElementById("envToggle");
+      const testLabel = document.getElementById("testLabel");
+      const liveLabel = document.getElementById("liveLabel");
+
+      if (!toggle) return;
+
+      function updateEnvUI() {
+
+        if (toggle.checked) {
+          // LIVE MODE
+          testLabel.className =
+            "text-xs font-semibold px-3 py-1 rounded-full bg-gray-700 text-gray-300 transition";
+
+          liveLabel.className =
+            "text-xs font-semibold px-3 py-1 rounded-full bg-green-600 text-white transition";
+
+        } else {
+          // TEST MODE
+          testLabel.className =
+            "text-xs font-semibold px-3 py-1 rounded-full bg-red-600 text-white transition";
+
+          liveLabel.className =
+            "text-xs font-semibold px-3 py-1 rounded-full bg-gray-700 text-gray-300 transition";
+        }
+
+      }
+
+      updateEnvUI();
+
+      toggle.addEventListener("change", updateEnvUI);
+
+    });
+
+
+  </script>
+
+
+
+
+
+
+  <div id="uploadModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center z-50">
+    <div class="bg-gray-900 p-6 rounded-2xl w-80 text-center">
+
+      <h3 class="text-lg font-bold mb-3">Uploading Customers</h3>
+
+      <div class="w-full bg-gray-700 rounded-full h-3 mb-3">
+        <div id="uploadBar" class="bg-green-500 h-3 rounded-full" style="width:0%"></div>
+      </div>
+
+      <p id="uploadText" class="text-sm text-gray-300 mb-2">Starting...</p>
+
+      <p id="uploadCount" class="text-xs text-gray-400">0 / 0</p>
+
+    </div>
+  </div>
+
+
+  <div id="previewModal" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center z-50">
+    <div class="bg-gray-900 p-5 rounded-xl w-[90%] max-w-3xl">
+
+      <h3 class="text-lg font-bold mb-3">Preview Upload</h3>
+
+      <div class="max-h-80 overflow-auto border border-gray-700">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-800">
+              <th class="p-2">Name</th>
+              <th class="p-2">Phone</th>
+              <th class="p-2">Language</th> <!-- ✅ ADD THIS -->
+              <th class="p-2">Status</th>
+            </tr>
+          </thead>
+          <tbody id="previewTable"></tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closePreview()" class="bg-gray-600 px-4 py-2 rounded">Cancel</button>
+        <button type="button" onclick="confirmUpload(this)"
+          class="bg-green-600 px-4 py-2 rounded flex items-center gap-2">
+
+          <span class="upload-text">Upload</span>
+
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+
+
+
+  <!-- ================= FOOTER ================= -->
+  <div id="appFooter" class="hidden md:flex fixed bottom-0 left-0 right-0
+         bg-white/5 backdrop-blur-xl border-t border-gray-800
+         text-xs text-gray-400 items-center justify-between px-6 py-2 z-40">
+
+    <!-- LEFT -->
+    <span class="tracking-wide">
+      © 2026 RanSan Technology · R6.9.5 Preview
+    </span>
+
+    <!-- CENTER (WEBSITE LINK) -->
+    <a href="https://www.ransangroups.com" target="_blank"
+      class="text-blue-400 hover:text-blue-300 transition font-medium tracking-wide">
+      www.ransangroups.com
+    </a>
+
+    <!-- RIGHT -->
+    <span class="flex items-center gap-1 opacity-80">
+      Designed & Developed
+      <span class="text-red-500">❤</span>
+    </span>
+
+  </div>
+
+  <div id="bottomNav"
+    class="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700 flex justify-around py-2 md:hidden z-50">
+
+    <button onclick="mobileGo('customers')" class="navBtn customers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M17 4a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-4"/><circle cx="10" cy="8" r="4"/></svg>
+      <div>Customers</div>
+    </button>
+
+    <button onclick="mobileGo('cashbook')" class="navBtn cashbook">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M15 14h3"/></svg>
+      <div>Cashbook</div>
+    </button>
+
+    <button onclick="mobileGo('dashboard')" class="navBtn dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/></svg>
+      <div>Dashboard</div>
+    </button>
+
+    <button onclick="toggleSidebar()" class="navBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <div>Menu</div>
+    </button>
+
+  </div>
+
+
+  <!-- BUSINESS MODAL (SEPARATE) -->
+  <div id="businessModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+  </div>
+
+
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+
+    <div class="bg-gray-900 w-[95%] max-w-md rounded-2xl p-5 shadow-2xl border border-gray-700">
+
+      <!-- HEADER -->
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-white text-lg font-semibold">
+          ⚠️ Confirm Deletion
+        </h3>
+
+        <button onclick="closeDeleteModal()" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <!-- MESSAGE -->
+      <div class="text-sm text-gray-300 space-y-2 mb-4">
+        <p>This will permanently delete:</p>
+
+        <ul class="list-disc pl-5 space-y-1 text-red-400">
+          <li>All customers</li>
+          <li>All transactions</li>
+          <li>Cashbook data</li>
+          <li>This business</li>
+        </ul>
+
+        <p class="text-yellow-400 text-xs mt-2">
+          This archives and deletes the business and its associated records. Full business restoration requires manual review. Back up the workbook first.
+        </p>
+      </div>
+
+      <!-- INPUT -->
+      <input id="deleteConfirmInput" placeholder="Type DELETE to confirm"
+        class="w-full p-2 bg-black text-white rounded border border-gray-700 mb-3" />
+
+      <!-- MESSAGE -->
+      <div id="deleteMsg" class="text-xs hidden mb-2"></div>
+
+      <!-- ACTIONS -->
+      <div class="flex gap-2">
+
+        <button onclick="confirmDeleteAction()" id="confirmDeleteBtn"
+          class="bg-red-600 hover:bg-red-700 w-full p-2 rounded text-white flex justify-center items-center gap-2">
+
+          <span id="deleteBtnText">Delete</span>
+
+          <span id="deleteLoader"
+            class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin">
+          </span>
+
+        </button>
+
+        <button onclick="closeDeleteModal()" class="bg-gray-700 hover:bg-gray-600 px-4 rounded text-white">
+          Cancel
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =====================================================
+     USERS & ACCESS MODAL
+===================================================== -->
+
+  <div id="usersAccessModal" role="dialog" aria-modal="true" aria-labelledby="ledgerAccessDialogTitle" class="
+    fixed
+    inset-0
+    hidden
+    items-center
+    justify-center
+    bg-black/70
+    backdrop-blur-sm
+    z-[100]
+    p-3
+  ">
+
+    <!-- =================================================
+       MODAL SHELL
+  ================================================== -->
+    <div class="
+      rs-r4-access-shell
+      bg-[#0b1220]
+      border
+      border-gray-700
+      rounded-2xl
+      shadow-2xl
+      w-full
+      max-w-5xl
+      h-[88vh]
+      max-h-[850px]
+      flex
+      flex-col
+      overflow-hidden
+    ">
+
+      <!-- =================================================
+         HEADER
+    ================================================== -->
+      <div class="
+        rs-r4-access-header
+        shrink-0
+        flex
+        items-center
+        justify-between
+        gap-3
+        px-5
+        py-4
+        border-b
+        border-gray-800
+      ">
+
+        <div>
+
+          <div class="
+            text-lg
+            font-semibold
+            text-white
+          ">
+            <span id="ledgerAccessDialogTitle">Edit user</span>
+          </div>
+
+          <div class="
+            text-xs
+            text-gray-500
+            mt-1
+          ">
+            SECURITY WORKSPACE · Manage roles, businesses and permissions
+          </div>
+
+        </div>
+
+
+        <!-- CLOSE -->
+        <button type="button" onclick="closeUsersAccess()" class="
+          w-10
+          h-10
+          shrink-0
+          rounded-xl
+          bg-gray-800
+          hover:bg-gray-700
+          text-gray-300
+          flex
+          items-center
+          justify-center
+        ">
+          ✕
+        </button>
+
+      </div>
+
+
+      <!-- =================================================
+         BODY
+    ================================================== -->
+      <div class="
+        flex-1
+        min-h-0
+        flex
+        overflow-hidden
+      ">
+
+
+        <!-- =================================================
+           RIGHT SIDE
+
+           Empty state and editor share this container.
+      ================================================== -->
+        <div id="accessRightPanel" class="
+    hidden
+    md:flex
+    w-full
+    md:w-auto
+    flex-1
+    min-w-0
+    min-h-0
+    relative
+    flex-col
+    bg-[#0b1220]
+  ">
+
+
+          <!-- =============================================
+             EMPTY STATE
+        ============================================== -->
+          <div id="accessEmptyState" class="
+            flex
+            absolute
+            inset-0
+            items-center
+            justify-center
+            p-6
+            text-center
+          ">
+
+            <div>
+
+              <div class="
+                text-4xl
+                mb-3
+              ">
+                👤
+              </div>
+
+
+              <div class="
+                text-gray-300
+                font-medium
+              ">
+                Select a user
+              </div>
+
+
+              <div class="
+                text-xs
+                text-gray-500
+                mt-2
+              ">
+                Choose Manage or add a new user.
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- =================================================
+             USER EDITOR
+        ================================================== -->
+          <div id="accessEditor" class="
+            hidden
+            absolute
+            inset-0
+            flex-col
+            min-h-0
+            bg-[#0b1220]
+          ">
+
+
+            <!-- =============================================
+               SCROLLABLE EDITOR CONTENT
+
+               Password / Role / Businesses / Permissions
+               are rendered here by auth.js.
+          ============================================== -->
+            <div id="accessEditorScroll" class="
+              flex-1
+              min-h-0
+              overflow-y-auto
+              overscroll-contain
+              p-5
+              pb-8
+            ">
+            </div>
+
+
+            <!-- =================================================
+               FIXED EDITOR FOOTER
+
+               This section does NOT scroll.
+
+               Existing User:
+               Delete User        Cancel | Save Access
+
+               New User:
+                                  Cancel | Save Access
+          ================================================== -->
+            <div id="accessEditorFooter" class="
+              hidden
+              shrink-0
+              border-t
+              border-gray-800
+              bg-[#0b1220]
+              px-5
+              py-4
+            ">
+
+              <div class="
+                flex
+                items-center
+                justify-between
+                gap-3
+              ">
+
+
+                <!-- =========================================
+                   LEFT SIDE — DELETE USER
+              ========================================== -->
+                <div class="
+                  shrink-0
+                ">
+
+                  <button id="deleteAccessUserBtn" type="button" class="
+                    hidden
+                    bg-red-600
+                    hover:bg-red-500
+                    disabled:opacity-50
+                    disabled:cursor-not-allowed
+                    text-white
+                    px-4
+                    py-2.5
+                    rounded-lg
+                    text-sm
+                    font-semibold
+                    whitespace-nowrap
+                  ">
+                    🗑 Delete User
+                  </button>
+
+                </div>
+
+
+                <!-- =========================================
+                   RIGHT SIDE — CANCEL + SAVE
+              ========================================== -->
+                <div class="
+                  flex
+                  items-center
+                  justify-end
+                  gap-2
+                  ml-auto
+                ">
+
+                  <!-- CANCEL -->
+                  <button type="button" onclick="showAccessEmptyState()" class="
+                    bg-gray-800
+                    hover:bg-gray-700
+                    text-white
+                    px-4
+                    py-2.5
+                    rounded-lg
+                    text-sm
+                    font-medium
+                    whitespace-nowrap
+                  ">
+                    Cancel
+                  </button>
+
+
+                  <!-- SAVE ACCESS -->
+                  <button id="saveAccessBtn" type="button" class="
+                    bg-blue-600
+                    hover:bg-blue-500
+                    disabled:opacity-50
+                    disabled:cursor-not-allowed
+                    text-white
+                    px-5
+                    py-2.5
+                    rounded-lg
+                    text-sm
+                    font-semibold
+                    whitespace-nowrap
+                  ">
+                    Save Access
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+            <!-- END FIXED EDITOR FOOTER -->
+
+
+          </div>
+          <!-- END USER EDITOR -->
+
+
+        </div>
+        <!-- END RIGHT SIDE -->
+
+
+      </div>
+      <!-- END BODY -->
+
+
+    </div>
+    <!-- END MODAL SHELL -->
+
+
+  </div>
+  <!-- END USERS & ACCESS MODAL -->
+
+<script src="asset/account/ledger-r69.js?v=r695" defer></script>
+<script src="asset/account/ledger-install.js" defer></script>
+</body>
+
+</html>

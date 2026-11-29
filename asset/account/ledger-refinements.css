@@ -1,0 +1,159 @@
+/* RanSan Account Ledger V2 · Obsidian R2
+   Scoped presentation fixes. Keep original application state, handlers,
+   selection classes, swipe transforms, and responsive navigation intact. */
+
+/* 1 — Workspace navigation tiles, based on the supplied reference. */
+#sidebar .rs-workspace-heading {
+  display:flex; align-items:center; gap:10px; padding:8px 4px 10px;
+  margin:0; color:#b8c8f5;
+}
+#sidebar .rs-workspace-heading svg {width:19px;height:19px;flex:none;}
+#sidebar .rs-workspace-heading strong {display:block;color:#f1f5ff;font-size:15px;font-weight:750;line-height:1.25;}
+#sidebar .rs-workspace-heading small {display:block;color:#aebdd2;font-size:9px;letter-spacing:.11em;margin-top:3px;}
+#sidebarMenu {min-width:0;}
+#sidebarMenu #customersMenuBtn {--nav-rgb:103,232,188;}
+#sidebarMenu #cashbookMenuBtn {--nav-rgb:125,211,252;}
+#sidebarMenu #dashboardMenuBtn {--nav-rgb:216,180,254;}
+#sidebarMenu #usersAccessMenuBtn {--nav-rgb:147,197,253;}
+#sidebarMenu .menu-btn {
+  --nav-rgb:165,180,252;
+  background:rgba(var(--nav-rgb),.055)!important;
+  border:1px solid rgba(var(--nav-rgb),.23)!important;
+  color:rgb(var(--nav-rgb))!important;
+  border-radius:13px!important;
+  padding:9px 9px!important;
+  min-height:53px!important;
+  gap:9px!important;
+  transform:none;
+  box-shadow:none!important;
+}
+#sidebarMenu .menu-btn:hover {
+  background:rgba(var(--nav-rgb),.12)!important;
+  border-color:rgba(var(--nav-rgb),.46)!important;
+  transform:none;
+}
+#sidebarMenu .menu-btn.menu-active {
+  background:linear-gradient(120deg,rgba(var(--nav-rgb),.20),rgba(var(--nav-rgb),.10))!important;
+  border-color:rgba(var(--nav-rgb),.63)!important;
+  color:rgb(var(--nav-rgb))!important;
+  box-shadow:inset 0 1px 0 rgba(var(--nav-rgb),.10),0 3px 14px rgba(var(--nav-rgb),.07)!important;
+}
+#sidebarMenu .menu-btn .rs-nav-icon {
+  width:32px!important;height:32px!important;flex:0 0 32px;
+  border-radius:10px;background:rgba(var(--nav-rgb),.12);
+  border:1px solid rgba(var(--nav-rgb),.29);color:rgb(var(--nav-rgb));
+}
+#sidebarMenu .rs-nav-icon svg {width:17px;height:17px;}
+#sidebarMenu .rs-nav-copy {display:block;min-width:0;flex:1;line-height:1.25;}
+#sidebarMenu .rs-nav-copy strong {display:block;font-size:13px;font-weight:750;color:inherit;overflow-wrap:anywhere;}
+#sidebarMenu .rs-nav-copy small {display:block;font-size:10px;font-weight:500;color:#b8c6d9;margin-top:4px;line-height:1.3;overflow-wrap:anywhere;}
+#sidebarMenu.space-y-2 > .menu-btn:not([hidden]) ~ .menu-btn:not([hidden]) {margin-top:7px!important;}
+#sidebar {overflow-y:auto!important;overflow-x:hidden!important;}
+@media(max-width:1100px) and (min-width:769px) {
+  #sidebarMenu .menu-btn {padding:8px 6px!important;gap:7px!important;}
+  #sidebarMenu .menu-btn .rs-nav-icon {width:28px!important;height:28px!important;flex-basis:28px;}
+  #sidebarMenu .rs-nav-copy strong {font-size:12px;}
+  #sidebarMenu .rs-nav-copy small {font-size:9px;}
+}
+
+/* 2 — Swipe-card seam fix.
+   The stationary outer wrapper owns the rounded border and clips the
+   action layer. The moving foreground card must be an opaque rectangle
+   so the edit/delete colors cannot peek through when the card is closed.
+   Do not override the inline translateX values used by swipe handlers. */
+#appRoot #rightPanel #customerTxnList > .txnCard-wrapper,
+#appRoot #rightPanel #txnList > .relative.overflow-hidden {
+  border:1px solid #344257!important;
+  border-radius:14px!important;
+  overflow:hidden!important;
+  isolation:isolate;
+  background:#1a2535;
+  box-shadow:none!important;
+  min-width:0;
+}
+#appRoot #rightPanel #customerTxnList > .txnCard-wrapper:hover,
+#appRoot #rightPanel #txnList > .relative.overflow-hidden:hover {border-color:#52637b!important;}
+#appRoot #rightPanel :is(#customerTxnList,#txnList) > div > .txnCard {
+  border:0!important;
+  border-radius:0!important;
+  background:linear-gradient(115deg,#1d2638,#152331)!important;
+  box-shadow:none!important;
+  min-width:0;
+  width:100%;
+  /* neutralise legacy vertical hover shift; inline horizontal swipe wins */
+  transform:none;
+}
+#appRoot #rightPanel :is(#customerTxnList,#txnList) > div > .txnCard:hover {
+  background:linear-gradient(115deg,#253149,#1c2b3d)!important;
+  transform:none;
+}
+#appRoot #rightPanel :is(#customerTxnList,#txnList) > div > .txnCard.bg-yellow-900 {
+  background:linear-gradient(115deg,#514125,#3c3426)!important;
+  box-shadow:inset 0 0 0 1px #d9a64d!important;
+}
+#appRoot #rightPanel :is(#customerTxnList,#txnList) > div > .txnCard.bg-yellow-900:hover {
+  background:linear-gradient(115deg,#59492d,#433a2b)!important;
+}
+#appRoot #rightPanel :is(#customerTxnList,#txnList) > div > .absolute.right-0 > button {
+  border-radius:0!important;
+  box-shadow:none!important;
+  border:0!important;
+}
+#appRoot #rightPanel #txnList {padding-top:10px; padding-left:12px; padding-right:12px;}
+#appRoot #rightPanel #txnList > .relative.overflow-hidden + .relative.overflow-hidden {margin-top:8px;}
+#appRoot #rightPanel :is(#txnList,#customerTxnList) {overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#47556988 transparent;}
+@media(max-width:768px){#appRoot #rightPanel #txnList{padding-left:8px;padding-right:8px;}}
+
+/* 3 — Original loader lifecycle, reference-inspired presentation.
+   No fake percentage: the original API provides no measurable progress.
+   This remains non-blocking, with no modal backdrop or changes to saves. */
+#appRoot .rsTinyLoader {
+  top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-48%)!important;
+  width:min(450px,calc(100vw - 28px));max-width:450px!important;
+  display:block;min-height:0!important;padding:0!important;overflow:hidden;
+  border-radius:22px!important;border:1px solid #527888!important;
+  background:linear-gradient(145deg,#162c37,#1b2034)!important;
+  box-shadow:0 20px 80px #020617b0!important;
+  color:#d7e9f4;line-height:1.5;font-size:13px!important;
+  pointer-events:none;
+  opacity:0;
+}
+#appRoot .rsTinyLoader.rsTinyLoaderVisible {opacity:1;transform:translate(-50%,-50%)!important;}
+.rsLoaderHeading {padding:19px 23px;font-size:17px;font-weight:750;letter-spacing:-.02em;color:#99f1d6;background:#21464b73;border-bottom:1px solid #52788880;}
+.rsLoaderBody {padding:24px;}
+.rsLoaderStatus {display:flex;align-items:center;gap:19px;margin-bottom:19px;min-width:0;}
+.rsLoaderIndicator {width:66px;flex:none;display:flex;align-items:center;flex-direction:column;gap:7px;color:#b0c9da;}
+#appRoot .rsTinyLoaderDots {display:block;width:61px;height:61px;border:6px solid #30545f;border-top-color:#70e9c4;border-right-color:#70e9c4;border-radius:50%;animation:rsLedgerRing 1s linear infinite;}
+#appRoot .rsTinyLoaderDots > span {display:none;}
+.rsLoaderWorking {font-size:11px;font-weight:500;}
+.rsLoaderCopy {display:flex;flex-direction:column;min-width:0;gap:6px;}
+.rsLoaderCopy strong {font-size:14px;color:#e3f8f5;overflow-wrap:anywhere;}
+.rsLoaderCopy > span {font-size:12px;color:#b4c7d9;font-weight:500;}
+.rsLoaderStep {display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:9px;border-radius:12px;border:1px solid #40596e;background:#182c3b80;font-size:12px;font-weight:500;color:#bcd1e0;}
+.rsLoaderStep > span {display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:50%;background:#799eb122;font-weight:700;}
+.rsLoaderStepActive {background:#235f4d66;border-color:#62b79c66;color:#a7efd9;}
+.rsLoaderFoot {text-align:center;font-size:10px;font-weight:500;color:#a8bfd1;margin-top:20px;}
+@keyframes rsLedgerRing {to {transform:rotate(360deg);}}
+
+/* Existing showToast() messages, status class and 2-second timeout retained. */
+#appRoot #toast {top:calc(var(--rs-header,72px) + 12px);bottom:auto;right:16px;max-width:min(390px,calc(100vw - 32px));}
+#appRoot #toastMsg {
+  --toast-rgb:103,232,188;
+  display:flex;align-items:center;gap:11px;
+  padding:13px 16px!important;border-radius:13px!important;
+  border:1px solid rgba(var(--toast-rgb),.50)!important;
+  background:linear-gradient(125deg,rgba(var(--toast-rgb),.14),#142332 65%),#142332!important;
+  color:#effaf7!important;font-size:13px;font-weight:600;line-height:1.45;
+  box-shadow:0 10px 30px #02061765!important;
+  overflow-wrap:anywhere;
+}
+#appRoot #toastMsg::before {content:'✓';display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:50%;background:rgba(var(--toast-rgb),.22);color:rgb(var(--toast-rgb));font-size:18px;font-weight:800;}
+#appRoot #toastMsg[class~="bg-red-600/90"] {--toast-rgb:252,129,129;}
+#appRoot #toastMsg[class~="bg-red-600/90"]::before {content:'!';}
+@media(max-width:768px){
+  #appRoot #toast{top:calc(env(safe-area-inset-top,0px) + 12px);right:10px;max-width:calc(100vw - 20px);}
+  .rsLoaderBody{padding:18px;}.rsLoaderHeading{padding:16px 18px;}.rsLoaderStatus{gap:12px;}
+}
+@media(prefers-reduced-motion:reduce){#appRoot .rsTinyLoaderDots{animation:none!important;}}
+@media print{#appRoot .rsTinyLoader,#appRoot #toast{display:none!important;}}

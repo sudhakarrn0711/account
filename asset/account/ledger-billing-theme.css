@@ -1,0 +1,88 @@
+/* RanSan Ledger R3 — Billing V3 visual tokens, scoped to on-screen UI.
+   No changes to access rules, report math, exports, or swipe action layers. */
+@media screen {
+#appRoot .rs-ledger-header{display:flex;position:fixed;inset:0 0 auto;height:var(--rs-header);align-items:center;justify-content:space-between;gap:18px;padding:0 22px;background:linear-gradient(100deg,#17182cf8,#101f2df8);border-bottom:1px solid #a5b4fc2b;box-shadow:0 9px 28px #0003;backdrop-filter:blur(18px);z-index:39}
+.rs-header-business{flex:0 1 340px;min-width:0;margin-left:auto}
+.rs-header-business label{display:block;color:#adbed7;font-size:10px;font-weight:650;margin-bottom:3px}
+#appRoot .rs-header-business #businessSelect{width:100%;min-height:38px;padding:7px 12px!important;font-size:13px!important;color:#e6edf9!important;border-color:#a5b4fc44!important;background:#132238!important}
+#appRoot .rs-header-end{display:flex;align-items:center;gap:12px;flex:none}
+.rs-header-environment{display:flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid #94a3b833;border-radius:12px;padding:6px 8px;background:#0d1625}
+#appRoot :is(#testLabel,#liveLabel){font-size:10px!important;letter-spacing:.035em;padding:4px 7px!important;border-radius:7px!important;color:#8391a7!important;background:transparent!important;border:1px solid transparent}
+#appRoot #testLabel.bg-red-600{color:#fcd34d!important;background:#f59e0b15!important;border-color:#f59e0b35}
+#appRoot #liveLabel.bg-green-600{color:#6ee7b7!important;background:#10b98115!important;border-color:#10b98135}
+.rs-env-switch{position:relative;display:inline-flex;align-items:center;cursor:pointer;width:38px;height:24px;flex:none}
+.rs-env-track{position:relative;width:100%;height:21px;background:#784b17;border:1px solid #fbbf2466;border-radius:999px;transition:background .18s}
+.rs-env-track::after{content:'';position:absolute;width:15px;height:15px;top:2px;left:2px;border-radius:50%;background:#fff;transition:transform .18s}
+#envToggle:checked+.rs-env-track{background:#166e56;border-color:#34d39980}
+#envToggle:checked+.rs-env-track::after{transform:translateX(17px)}
+#envToggle:focus-visible+.rs-env-track{outline:2px solid #a5b4fc;outline-offset:3px}
+@media(max-width:1100px){#appRoot .rs-ledger-header{gap:12px;padding:0 14px}.rs-header-business{flex-basis:270px}}
+@media(max-width:768px){
+ #appRoot{--rs-header:calc(62px + env(safe-area-inset-top,0px));}
+ #appRoot .rs-ledger-header{height:var(--rs-header);gap:8px;padding:env(safe-area-inset-top,0px) 10px 0;z-index:39}
+ #appRoot .rs-header-brand{display:flex;align-items:center;flex:none;gap:0}
+ #appRoot .rs-header-brand img{width:32px;height:32px}
+ #appRoot .rs-header-brand>div,.rs-product-tag{display:none}
+ .rs-header-business{flex:1 1 auto;margin-left:0;min-width:0}
+ .rs-header-business label{font-size:9px;margin:0 0 2px}
+ #appRoot .rs-header-business #businessSelect{font-size:16px!important;min-height:32px;padding:3px 5px!important;line-height:1.2}
+ #appRoot .rs-header-end{gap:0}
+ .rs-header-environment{padding:4px 3px;gap:3px}
+ #appRoot :is(#testLabel,#liveLabel){padding:3px 3px!important;font-size:9px!important}
+ .rs-env-switch{width:32px}.rs-env-track::after{width:15px;height:15px}#envToggle:checked+.rs-env-track::after{transform:translateX(11px)}
+ #appRoot #leftPanel,#appRoot #rightPanel{top:var(--rs-header)!important;bottom:0!important;height:calc(100dvh - var(--rs-header))!important;min-height:0!important;max-height:calc(100dvh - var(--rs-header))!important}
+ #appRoot #toast{top:calc(var(--rs-header) + 8px)!important}
+}
+/* KPI tones from Billing V3's invoice/report cards. Preserve dynamic balance signs. */
+:is(#appRoot,#mainLedgerCard){--rs-kpi-accent:#8b5cf6;--rs-kpi-tint:#8b5cf612;--rs-kpi-edge:#8b5cf635;--rs-kpi-ink:#c4b5fd}
+#appRoot .rs-tone-violet,#appRoot .grid>div:has(> .font-bold:not(.text-red-400):not(.text-green-400)):not([class*="bg-"]),#mainLedgerCard #summaryCards>div:nth-child(3){--rs-kpi-accent:#8b5cf6;--rs-kpi-tint:#8b5cf612;--rs-kpi-edge:#8b5cf635;--rs-kpi-ink:#c4b5fd}
+#appRoot .rs-tone-blue,#appRoot .grid>div:is([class~="bg-blue-500/10"],[class~="bg-blue-900/30"]),#appRoot .grid>div:has(> #cashReportCount),#appRoot #customerList .grid>div:first-child:not(:has(.text-red-400)){--rs-kpi-accent:#3b82f6;--rs-kpi-tint:#3b82f612;--rs-kpi-edge:#3b82f635;--rs-kpi-ink:#93c5fd}
+#appRoot .rs-tone-teal,#appRoot .grid>div:is([class~="bg-green-900/30"],[class~="bg-green-500/10"]),#appRoot :is(#customerList,#rightPanel) .grid>div:has(> .text-green-400):not(:has(> .text-red-400)),#mainLedgerCard #summaryCards>div:nth-child(2){--rs-kpi-accent:#14b8a6;--rs-kpi-tint:#14b8a612;--rs-kpi-edge:#14b8a635;--rs-kpi-ink:#5eead4}
+#appRoot .rs-tone-amber,#appRoot .grid>div:is([class~="bg-yellow-900/30"],[class~="bg-yellow-500/10"]),#appRoot .grid>div:has(> #cashReportNet){--rs-kpi-accent:#f59e0b;--rs-kpi-tint:#f59e0b12;--rs-kpi-edge:#f59e0b35;--rs-kpi-ink:#fcd34d}
+#appRoot .rs-tone-rose,#appRoot .grid>div:is([class~="bg-red-900/30"],[class~="bg-red-500/10"]),#appRoot :is(#customerList,#rightPanel) .grid>div:has(> .text-red-400):not(:has(> .text-green-400)),#mainLedgerCard #summaryCards>div:first-child{--rs-kpi-accent:#f43f5e;--rs-kpi-tint:#f43f5e12;--rs-kpi-edge:#f43f5e35;--rs-kpi-ink:#fda4af}
+/* Explicit semantic KPI card selectors, not transaction rows or selection states. */
+#appRoot #rightPanel .rs-billing-kpi,
+#appRoot :is(#rightPanel,#leftPanel) .grid>div:is([class~="bg-green-900/30"],[class~="bg-red-900/30"],[class~="bg-yellow-900/30"],[class~="bg-green-500/10"],[class~="bg-red-500/10"],[class~="bg-yellow-500/10"],[class~="bg-blue-500/10"],[class~="bg-blue-900/30"]),
+#appRoot #customerList .grid.grid-cols-3.text-center>div,
+#appRoot #rightPanel .grid.grid-cols-3.text-center>div:has(> .font-bold),
+#mainLedgerCard #summaryCards>div:not(.skeleton){background:linear-gradient(135deg,var(--rs-kpi-tint),transparent),#172235!important;border:1px solid var(--rs-kpi-edge)!important;border-top:3px solid var(--rs-kpi-accent)!important;border-radius:15px!important;box-shadow:inset 0 1px 0 #ffffff09!important;min-width:0;padding:12px!important;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#appRoot #customerList .grid.grid-cols-3.text-center>div{padding:7px 4px!important;border-radius:10px!important}
+#appRoot #rightPanel .rs-billing-kpi>div:nth-child(2):not(.text-red-400):not(.text-green-400),#appRoot #customerList .grid>div>.font-bold:not(.text-red-400):not(.text-green-400){color:var(--rs-kpi-ink)!important}
+#appRoot :is(#rightPanel,#leftPanel) .text-green-400,#mainLedgerCard #summaryCards .text-green-400{color:#5eead4!important}
+#appRoot :is(#rightPanel,#leftPanel) .text-red-400,#mainLedgerCard #summaryCards .text-red-400{color:#fda4af!important}
+#appRoot :is(#rightPanel,#leftPanel) .text-yellow-400{color:#fcd34d!important}
+#appRoot :is(#rightPanel,#leftPanel) .text-blue-400{color:#93c5fd!important}
+/* Reports: same gradients, subtle edges, readable tables and filter controls as Billing V3. */
+#appRoot #rightPanel :is(div,section,article)[class~="bg-gray-900"]:is(.rounded-lg,.rounded-xl,.rounded-2xl):not(.rs-billing-kpi):not(.txnCard):not(.grid>div:has(>.font-bold)){background:linear-gradient(125deg,#24233cdd,#142334dd)!important;border:1px solid #a78bfa38!important;border-radius:17px!important}
+#appRoot #rightPanel .grid>div[class~="bg-gray-900"]:has(canvas){background:linear-gradient(125deg,#142e37dd,#182438dd)!important;border-color:#2dd4bf38!important;min-width:0}
+#appRoot #rightPanel .grid>div[class~="bg-gray-900"]:has(canvas):nth-child(2n){background:linear-gradient(125deg,#253147dd,#142538dd)!important;border-color:#60a5fa38!important}
+#appRoot #rightPanel :is(table,#summaryTabContent table){font-size:inherit;border-collapse:collapse;}
+#appRoot #rightPanel thead tr,#mainLedgerCard thead tr{background:#202f47!important}
+#appRoot #rightPanel th,#mainLedgerCard th{color:#a5b4fc!important}
+#appRoot #rightPanel tbody tr:nth-child(even),#mainLedgerCard tbody tr:nth-child(even){background:#818cf809}
+#appRoot #rightPanel :is(td,th){border-color:#94a3b81a!important}
+#appRoot #rightPanel :is(button[class~="bg-blue-600"],button[class~="bg-purple-600"]){background:linear-gradient(125deg,#6256d5,#7769e7)!important}
+#appRoot #rightPanel :is(input[type=date],select){color-scheme:dark}
+#appRoot #rightPanel .grid>div[class~="from-purple-600"][class~="to-indigo-600"]{background:linear-gradient(135deg,#8b5cf612,#172235)!important;border:1px solid #8b5cf635!important;border-top:3px solid #8b5cf6!important}
+/* Percentage loader — estimated while waiting, 100% only when original count settles. */
+#appRoot .rsLoaderRing{display:grid;place-items:center;position:relative;width:66px;height:66px;flex:none;border-radius:50%;background:conic-gradient(#70e9c4 var(--rs-loader-progress,0%),#30545f 0);isolation:isolate}
+#appRoot .rsLoaderRing::before{content:'';position:absolute;inset:6px;border-radius:50%;background:#182b37;z-index:-1}
+#appRoot .rsLoaderPercent{font-size:15px;font-weight:800;color:#b6f6df;font-variant-numeric:tabular-nums}
+#appRoot .rsLoaderSettled .rsLoaderStep{background:#235f4d66;border-color:#62b79c66;color:#a7efd9}
+#appRoot .rsLoaderSettled .rsLoaderWorking{visibility:hidden}
+@media(max-width:768px){#appRoot #rightPanel .rs-billing-kpi,#mainLedgerCard #summaryCards>div:not(.skeleton){padding:10px!important}}
+}
+@media print{.rs-ledger-header{display:none!important}}
+@media screen{
+/* Opening and closing statement cards use the same blue/amber family, retaining signed values. */
+#appRoot #rightPanel .grid>div:has(> :is(#statementOpeningBalance,#cashStatementOpening)){--rs-kpi-accent:#3b82f6;--rs-kpi-tint:#3b82f612;--rs-kpi-edge:#3b82f635;--rs-kpi-ink:#93c5fd}
+#appRoot #rightPanel .grid>div:has(> :is(#statementClosingBalance,#cashStatementClosing)){--rs-kpi-accent:#f59e0b;--rs-kpi-tint:#f59e0b12;--rs-kpi-edge:#f59e0b35;--rs-kpi-ink:#fcd34d}
+#appRoot #rightPanel .grid>div:has(> :is(#statementOpeningBalance,#cashStatementOpening,#statementClosingBalance,#cashStatementClosing)){background:linear-gradient(135deg,var(--rs-kpi-tint),transparent),#172235!important;border:1px solid var(--rs-kpi-edge)!important;border-top:3px solid var(--rs-kpi-accent)!important;border-radius:15px!important;padding:12px!important;box-shadow:inset 0 1px 0 #ffffff09!important;min-width:0;overflow-wrap:anywhere}
+/* Explicit dashboard tones override automatic sign-based inference of card backgrounds. */
+#appRoot #rightPanel .grid>div.rs-billing-kpi.rs-tone-blue{--rs-kpi-accent:#3b82f6;--rs-kpi-tint:#3b82f612;--rs-kpi-edge:#3b82f635;--rs-kpi-ink:#93c5fd}
+#appRoot #rightPanel .grid>div.rs-billing-kpi.rs-tone-violet{--rs-kpi-accent:#8b5cf6;--rs-kpi-tint:#8b5cf612;--rs-kpi-edge:#8b5cf635;--rs-kpi-ink:#c4b5fd}
+#appRoot #rightPanel .grid>div.rs-billing-kpi.rs-tone-amber{--rs-kpi-accent:#f59e0b;--rs-kpi-tint:#f59e0b12;--rs-kpi-edge:#f59e0b35;--rs-kpi-ink:#fcd34d}
+#appRoot #rightPanel .grid>div.rs-billing-kpi.rs-tone-teal{--rs-kpi-accent:#14b8a6;--rs-kpi-tint:#14b8a612;--rs-kpi-edge:#14b8a635;--rs-kpi-ink:#5eead4}
+#appRoot #rightPanel .grid>div.rs-billing-kpi.rs-tone-rose{--rs-kpi-accent:#f43f5e;--rs-kpi-tint:#f43f5e12;--rs-kpi-edge:#f43f5e35;--rs-kpi-ink:#fda4af}
+#appRoot #rightPanel #dailyAverageBox>div,#appRoot #rightPanel div[class~="from-purple-600"][class~="to-indigo-600"].text-center{background:linear-gradient(135deg,#8b5cf612,#172235)!important;border:1px solid #8b5cf635!important;border-top:3px solid #8b5cf6!important}
+}
